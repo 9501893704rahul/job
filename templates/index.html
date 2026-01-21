@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>.NET Developer Job Scraper - Real-Time HR Contact Finder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #512BD4;
+            --secondary-color: #68217A;
+            --accent-color: #00D4FF;
+            --dark-bg: #1a1a2e;
+            --card-bg: #16213e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #0f0f23 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .navbar {
+            background: rgba(26, 26, 46, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .navbar-brand .dotnet-icon {
+            color: var(--primary-color);
+        }
+        
+        .hero-section {
+            padding: 60px 0 40px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(81, 43, 212, 0.2) 0%, rgba(104, 33, 122, 0.2) 100%);
+        }
+        
+        .hero-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .hero-section h1 span {
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px 30px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            min-width: 150px;
+        }
+        
+        .stat-card i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+        
+        .stat-card .stat-label {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        .filter-section {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .filter-section .form-control,
+        .filter-section .form-select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 10px;
+        }
+        
+        .filter-section .form-control:focus,
+        .filter-section .form-select:focus {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(81, 43, 212, 0.25);
+            color: #fff;
+        }
+        
+        .filter-section .form-control::placeholder {
+            color: #888;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 10px 25px;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline-light {
+            border-radius: 10px;
+            padding: 10px 25px;
+        }
+        
+        .contact-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .contact-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 30px rgba(81, 43, 212, 0.3);
+        }
+        
+        .contact-card .company-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        
+        .contact-card .position {
+            color: var(--accent-color);
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        
+        .contact-card .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .contact-card .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.05);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .contact-card .contact-item i {
+            color: var(--accent-color);
+        }
+        
+        .contact-card .contact-item a {
+            color: #fff;
+            text-decoration: none;
+        }
+        
+        .contact-card .contact-item a:hover {
+            color: var(--accent-color);
+        }
+        
+        .contact-card .location {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .contact-card .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .contact-card .skill-tag {
+            background: rgba(81, 43, 212, 0.3);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .contact-card .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .contact-card .btn-action {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-email {
+            background: linear-gradient(135deg, #EA4335, #c5221f);
+            color: #fff;
+        }
+        
+        .btn-phone {
+            background: linear-gradient(135deg, #34A853, #1e8e3e);
+            color: #fff;
+        }
+        
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: #fff;
+        }
+        
+        .btn-website {
+            background: linear-gradient(135deg, #4285F4, #1a73e8);
+            color: #fff;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            color: #fff;
+            opacity: 0.9;
+        }
+        
+        .export-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+        
+        .export-section .btn {
+            margin: 5px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            color: #888;
+        }
+        
+        .no-results i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #444;
+        }
+        
+        .badge-email {
+            background: #EA4335;
+        }
+        
+        .badge-phone {
+            background: #34A853;
+        }
+        
+        .badge-whatsapp {
+            background: #25D366;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .loading .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--primary-color);
+        }
+        
+        footer {
+            background: var(--card-bg);
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            color: #888;
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 1.8rem;
+            }
+            
+            .stats-container {
+                gap: 15px;
+            }
+            
+            .stat-card {
+                min-width: 120px;
+                padding: 15px 20px;
+            }
+            
+            .contact-card .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+        
+        /* Real-time scraper styles */
+        .scraper-control {
+            background: linear-gradient(135deg, rgba(81, 43, 212, 0.3) 0%, rgba(104, 33, 122, 0.3) 100%);
+            border: 2px solid var(--primary-color);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .scraper-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .status-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.running {
+            background: #00ff00;
+            box-shadow: 0 0 20px #00ff00;
+        }
+        
+        .status-indicator.stopped {
+            background: #ff4444;
+            box-shadow: 0 0 10px #ff4444;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .scraper-info {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .scraper-info .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        
+        .scraper-info .log-entry.success {
+            background: rgba(0, 255, 0, 0.1);
+            border-left: 3px solid #00ff00;
+        }
+        
+        .scraper-info .log-entry.error {
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 3px solid #ff4444;
+        }
+        
+        .scraper-info .log-entry.info {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid var(--accent-color);
+        }
+        
+        .btn-start {
+            background: linear-gradient(135deg, #00c853, #00e676);
+            border: none;
+            color: #000;
+            font-weight: 700;
+        }
+        
+        .btn-start:hover {
+            background: linear-gradient(135deg, #00e676, #00c853);
+            color: #000;
+        }
+        
+        .btn-stop {
+            background: linear-gradient(135deg, #ff1744, #ff5252);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+        }
+        
+        .btn-stop:hover {
+            background: linear-gradient(135deg, #ff5252, #ff1744);
+        }
+        
+        .new-contact-alert {
+            animation: slideIn 0.5s ease-out;
+            border: 2px solid #00ff00 !important;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .live-badge {
+            background: #ff0000;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            animation: blink 1s infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .add-url-form {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fab fa-microsoft dotnet-icon"></i> .NET Job Scraper
+            </a>
+            <div class="d-flex gap-2">
+                <a href="/api/export/csv" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </a>
+                <a href="/api/export/json" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-file-code"></i> Export JSON
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1><span>.NET Developer</span> Job Contacts <span class="live-badge" id="liveBadge" style="display: none;">🔴 LIVE</span></h1>
+            <p class="lead text-muted">Real-time scraper that continuously finds HR emails and phone numbers</p>
+            
+            <div class="stats-container" id="statsContainer">
+                <div class="stat-card">
+                    <i class="fas fa-users text-primary"></i>
+                    <div class="stat-number" id="totalContacts">-</div>
+                    <div class="stat-label">Total Contacts</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-envelope text-danger"></i>
+                    <div class="stat-number" id="emailContacts">-</div>
+                    <div class="stat-label">With Email</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-phone text-success"></i>
+                    <div class="stat-number" id="phoneContacts">-</div>
+                    <div class="stat-label">With Phone</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fab fa-whatsapp text-success"></i>
+                    <div class="stat-number" id="whatsappContacts">-</div>
+                    <div class="stat-label">With WhatsApp</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-robot text-info"></i>
+                    <div class="stat-number" id="scrapedContacts">0</div>
+                    <div class="stat-label">Scraped Live</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Real-Time Scraper Control -->
+        <div class="scraper-control">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="scraper-status">
+                        <div class="status-indicator stopped" id="statusIndicator"></div>
+                        <h4 class="mb-0">Real-Time Job Scraper</h4>
+                        <span class="badge bg-secondary" id="scraperStatusBadge">Stopped</span>
+                    </div>
+                    <p class="text-muted mb-0">Continuously scrapes job boards for .NET developer contacts</p>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <button class="btn btn-start btn-lg me-2" id="startBtn" onclick="startScraper()">
+                        <i class="fas fa-play"></i> Start Scraping
+                    </button>
+                    <button class="btn btn-stop btn-lg" id="stopBtn" onclick="stopScraper()" disabled>
+                        <i class="fas fa-stop"></i> Stop
+                    </button>
+                </div>
+            </div>
+            
+            <div class="scraper-info mt-3" id="scraperLog">
+                <div class="log-entry info">
+                    <i class="fas fa-info-circle"></i> Click "Start Scraping" to begin real-time job search...
+                </div>
+            </div>
+            
+            <div class="add-url-form">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-8">
+                        <input type="url" class="form-control" id="customUrl" placeholder="Add custom URL to scrape (e.g., company career page)">
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-light w-100" onclick="addCustomUrl()">
+                            <i class="fas fa-plus"></i> Add URL
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fas fa-search"></i> Search</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search company, position, skills...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <input type="text" class="form-control" id="locationInput" placeholder="e.g., Bangalore, Pune">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fas fa-filter"></i> Filter By</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="hasEmail">
+                            <label class="form-check-label" for="hasEmail">Has Email</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="hasPhone">
+                            <label class="form-check-label" for="hasPhone">Has Phone</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" onclick="loadContacts()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection">
+            <div class="loading">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3">Loading contacts...</p>
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div class="export-section">
+            <h5 class="mb-3">Export All Contacts</h5>
+            <a href="/api/export/csv" class="btn btn-outline-light">
+                <i class="fas fa-file-csv"></i> Download CSV
+            </a>
+            <a href="/api/export/json" class="btn btn-outline-light">
+                <i class="fas fa-file-code"></i> Download JSON
+            </a>
+            <button class="btn btn-outline-light" onclick="copyAllEmails()">
+                <i class="fas fa-copy"></i> Copy All Emails
+            </button>
+            <button class="btn btn-outline-light" onclick="copyAllPhones()">
+                <i class="fas fa-copy"></i> Copy All Phones
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p><i class="fab fa-microsoft"></i> .NET Developer Job Scraper</p>
+            <p class="small">Find HR contacts for .NET, ASP.NET, C# developer jobs in India</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allContacts = [];
+        let eventSource = null;
+        let scraperRunning = false;
+
+        // Load contacts on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadContacts();
+            checkScraperStatus();
+            
+            // Add event listeners for real-time filtering
+            document.getElementById('searchInput').addEventListener('input', debounce(loadContacts, 300));
+            document.getElementById('locationInput').addEventListener('input', debounce(loadContacts, 300));
+            document.getElementById('hasEmail').addEventListener('change', loadContacts);
+            document.getElementById('hasPhone').addEventListener('change', loadContacts);
+            
+            // Auto-refresh contacts every 10 seconds
+            setInterval(loadContacts, 10000);
+        });
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        async function checkScraperStatus() {
+            try {
+                const response = await fetch('/api/scraper/status');
+                const status = await response.json();
+                updateScraperUI(status.running);
+            } catch (error) {
+                console.error('Error checking scraper status:', error);
+            }
+        }
+
+        async function startScraper() {
+            try {
+                const response = await fetch('/api/scraper/start', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.status === 'started' || data.status === 'already_running') {
+                    updateScraperUI(true);
+                    connectToStream();
+                    addLogEntry('success', 'Scraper started! Searching for .NET developer jobs...');
+                    showToast('Real-time scraper started!');
+                }
+            } catch (error) {
+                console.error('Error starting scraper:', error);
+                addLogEntry('error', 'Failed to start scraper: ' + error.message);
+            }
+        }
+
+        async function stopScraper() {
+            try {
+                const response = await fetch('/api/scraper/stop', { method: 'POST' });
+                const data = await response.json();
+                
+                updateScraperUI(false);
+                if (eventSource) {
+                    eventSource.close();
+                    eventSource = null;
+                }
+                addLogEntry('info', 'Scraper stopped.');
+                showToast('Scraper stopped');
+            } catch (error) {
+                console.error('Error stopping scraper:', error);
+            }
+        }
+
+        function updateScraperUI(running) {
+            scraperRunning = running;
+            const indicator = document.getElementById('statusIndicator');
+            const badge = document.getElementById('scraperStatusBadge');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const liveBadge = document.getElementById('liveBadge');
+            
+            if (running) {
+                indicator.className = 'status-indicator running';
+                badge.textContent = 'Running';
+                badge.className = 'badge bg-success';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                liveBadge.style.display = 'inline';
+            } else {
+                indicator.className = 'status-indicator stopped';
+                badge.textContent = 'Stopped';
+                badge.className = 'badge bg-secondary';
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                liveBadge.style.display = 'none';
+            }
+        }
+
+        function connectToStream() {
+            if (eventSource) {
+                eventSource.close();
+            }
+            
+            eventSource = new EventSource('/api/scraper/stream');
+            
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'status') {
+                    if (data.data.current_source) {
+                        addLogEntry('info', `Scraping: ${data.data.current_source.substring(0, 60)}...`);
+                    }
+                    document.getElementById('scrapedContacts').textContent = data.data.total_scraped;
+                }
+                
+                if (data.type === 'new_contact') {
+                    addLogEntry('success', `Found: ${data.data.email || data.data.phone} from ${data.data.company.substring(0, 30)}`);
+                    // Reload contacts to show new one
+                    loadContacts();
+                    showToast(`New contact found: ${data.data.email || data.data.phone}`);
+                }
+            };
+            
+            eventSource.onerror = function(error) {
+                console.error('EventSource error:', error);
+                addLogEntry('error', 'Connection lost. Reconnecting...');
+            };
+        }
+
+        function addLogEntry(type, message) {
+            const log = document.getElementById('scraperLog');
+            const time = new Date().toLocaleTimeString();
+            const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle';
+            
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerHTML = `<small class="text-muted">[${time}]</small> <i class="fas fa-${icon}"></i> ${message}`;
+            
+            log.insertBefore(entry, log.firstChild);
+            
+            // Keep only last 20 entries
+            while (log.children.length > 20) {
+                log.removeChild(log.lastChild);
+            }
+        }
+
+        async function addCustomUrl() {
+            const urlInput = document.getElementById('customUrl');
+            const url = urlInput.value.trim();
+            
+            if (!url) {
+                showToast('Please enter a URL');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/scraper/add-url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+                const data = await response.json();
+                
+                addLogEntry('success', `Added URL: ${url.substring(0, 50)}...`);
+                urlInput.value = '';
+                showToast('URL added to scraper queue');
+            } catch (error) {
+                console.error('Error adding URL:', error);
+                addLogEntry('error', 'Failed to add URL');
+            }
+        }
+
+        async function loadContacts() {
+            const search = document.getElementById('searchInput').value;
+            const location = document.getElementById('locationInput').value;
+            const hasEmail = document.getElementById('hasEmail').checked;
+            const hasPhone = document.getElementById('hasPhone').checked;
+
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (location) params.append('location', location);
+            if (hasEmail) params.append('has_email', 'true');
+            if (hasPhone) params.append('has_phone', 'true');
+
+            try {
+                const response = await fetch(`/api/contacts/all?${params}`);
+                const data = await response.json();
+                
+                allContacts = data.contacts;
+                
+                // Update stats
+                document.getElementById('totalContacts').textContent = data.total;
+                document.getElementById('emailContacts').textContent = data.with_email;
+                document.getElementById('phoneContacts').textContent = data.with_phone;
+                document.getElementById('whatsappContacts').textContent = data.with_whatsapp;
+                document.getElementById('scrapedContacts').textContent = data.scraped_count || 0;
+                
+                // Update scraper UI if status changed
+                if (data.scraper_running !== undefined) {
+                    updateScraperUI(data.scraper_running);
+                }
+                
+                // Render contacts
+                renderContacts(data.contacts);
+            } catch (error) {
+                console.error('Error loading contacts:', error);
+                document.getElementById('resultsSection').innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h4>Error loading contacts</h4>
+                        <p>Please try again later</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderContacts(contacts) {
+            const container = document.getElementById('resultsSection');
+            
+            if (contacts.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-search"></i>
+                        <h4>No contacts found</h4>
+                        <p>Try adjusting your search filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div class="row">';
+            
+            contacts.forEach(contact => {
+                html += `
+                    <div class="col-lg-6">
+                        <div class="contact-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="company-name">${contact.company}</div>
+                                    <div class="position">${contact.position}</div>
+                                </div>
+                                <div>
+                                    ${contact.email ? '<span class="badge badge-email me-1"><i class="fas fa-envelope"></i></span>' : ''}
+                                    ${contact.phone ? '<span class="badge badge-phone me-1"><i class="fas fa-phone"></i></span>' : ''}
+                                    ${contact.whatsapp ? '<span class="badge badge-whatsapp"><i class="fab fa-whatsapp"></i></span>' : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="location">
+                                <i class="fas fa-map-marker-alt"></i> ${contact.location}
+                                ${contact.experience ? `<span class="ms-3"><i class="fas fa-briefcase"></i> ${contact.experience}</span>` : ''}
+                            </div>
+                            
+                            <div class="contact-info">
+                                ${contact.email ? `
+                                    <div class="contact-item">
+                                        <i class="fas fa-envelope"></i>
+                                        <a href="mailto:${contact.email}">${contact.email}</a>
+                                        <button class="btn btn-sm btn-link p-0 ms-2" onclick="copyToClipboard('${contact.email}')">
+                                            <i class="fas fa-copy text-muted"></i>
+                                        </button>
+                                    </div>
+                                ` : ''}
+                                ${contact.phone ? `
+                                    <div class="contact-item">
+                                        <i class="fas fa-phone"></i>
+                                        <a href="tel:${contact.phone}">${contact.phone}</a>
+                                        <button class="btn btn-sm btn-link p-0 ms-2" onclick="copyToClipboard('${contact.phone}')">
+                                            <i class="fas fa-copy text-muted"></i>
+                                        </button>
+                                    </div>
+                                ` : ''}
+                                ${contact.whatsapp ? `
+                                    <div class="contact-item">
+                                        <i class="fab fa-whatsapp"></i>
+                                        <a href="https://wa.me/${contact.whatsapp.replace(/[^0-9]/g, '')}" target="_blank">${contact.whatsapp}</a>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            
+                            ${contact.skills ? `
+                                <div class="skills">
+                                    ${contact.skills.split(',').map(skill => `<span class="skill-tag">${skill.trim()}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                            
+                            <div class="action-buttons">
+                                ${contact.email ? `
+                                    <a href="mailto:${contact.email}?subject=Application for ${contact.position}&body=Dear Hiring Manager,%0D%0A%0D%0AI am writing to express my interest in the ${contact.position} position at ${contact.company}.%0D%0A%0D%0APlease find my resume attached.%0D%0A%0D%0ABest regards" class="btn-action btn-email">
+                                        <i class="fas fa-envelope"></i> Send Email
+                                    </a>
+                                ` : ''}
+                                ${contact.phone ? `
+                                    <a href="tel:${contact.phone}" class="btn-action btn-phone">
+                                        <i class="fas fa-phone"></i> Call
+                                    </a>
+                                ` : ''}
+                                ${contact.whatsapp ? `
+                                    <a href="https://wa.me/${contact.whatsapp.replace(/[^0-9]/g, '')}?text=Hi, I am interested in the ${contact.position} position. Please let me know if there are any openings." target="_blank" class="btn-action btn-whatsapp">
+                                        <i class="fab fa-whatsapp"></i> WhatsApp
+                                    </a>
+                                ` : ''}
+                                ${contact.website ? `
+                                    <a href="${contact.website}" target="_blank" class="btn-action btn-website">
+                                        <i class="fas fa-external-link-alt"></i> Apply
+                                    </a>
+                                ` : ''}
+                            </div>
+                            
+                            <div class="mt-3 text-muted small">
+                                <i class="fas fa-info-circle"></i> Source: ${contact.source}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!');
+            });
+        }
+
+        function copyAllEmails() {
+            const emails = allContacts
+                .filter(c => c.email)
+                .map(c => c.email)
+                .join('\n');
+            
+            if (emails) {
+                navigator.clipboard.writeText(emails).then(() => {
+                    showToast(`Copied ${emails.split('\n').length} emails to clipboard!`);
+                });
+            } else {
+                showToast('No emails to copy');
+            }
+        }
+
+        function copyAllPhones() {
+            const phones = allContacts
+                .filter(c => c.phone)
+                .map(c => c.phone)
+                .join('\n');
+            
+            if (phones) {
+                navigator.clipboard.writeText(phones).then(() => {
+                    showToast(`Copied ${phones.split('\n').length} phone numbers to clipboard!`);
+                });
+            } else {
+                showToast('No phone numbers to copy');
+            }
+        }
+
+        function showToast(message) {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed bottom-0 end-0 p-3';
+            toast.style.zIndex = '11';
+            toast.innerHTML = `
+                <div class="toast show" role="alert">
+                    <div class="toast-header bg-success text-white">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong class="me-auto">Success</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body bg-dark text-white">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
